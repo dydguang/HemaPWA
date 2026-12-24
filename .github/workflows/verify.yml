@@ -1,0 +1,28 @@
+name: Verify
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r backend/requirements.txt
+      - run: python -m unittest discover -s tests
+        working-directory: backend
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --wait
+      - run: |
+          base=http://127.0.0.1:18763
+          curl -fsS "$base/" | grep 'id="root"'
+          curl -fsS "$base/manifest.webmanifest" | grep start_url
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/patients")" = 401
+      - if: always()
+        run: docker compose down

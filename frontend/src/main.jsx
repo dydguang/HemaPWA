@@ -29,7 +29,7 @@ import "./styles.css";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const API_BASE =
-  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.PROD ? (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "") : import.meta.env.VITE_API_BASE_URL) ??
   (LOCAL_HOSTS.has(window.location.hostname) ? "http://localhost:8000" : "");
 
 const DOCUMENT_TYPES = [
@@ -4305,3 +4305,4 @@ function sortByDate(items, key) {
 }
 
 createRoot(document.getElementById("root")).render(<App />);
+
