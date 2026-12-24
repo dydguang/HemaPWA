@@ -13,6 +13,10 @@ jobs:
       - run: pip install -r backend/requirements.txt
       - run: python -m unittest discover -s tests
         working-directory: backend
+      - name: Install standalone terminology and check aliases outside the app
+        run: |
+          pip install --no-deps ./backend
+          python -I -c "from hema_terms import normalize_lab; assert normalize_lab('Hb')['code'] == 'HGB'"
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -24,6 +28,13 @@ jobs:
           curl -fsS "$base/" | grep 'id="root"'
           curl -fsS "$base/manifest.webmanifest" | grep start_url
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/patients")" = 401
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exercise the bilingual review and validate the downloaded R4 bundle
+        run: |
+          pip install playwright "fhir.resources==6.1.0" "pydantic<2"
+          python tests/browser.py
       - if: always()
         run: docker compose down
 

@@ -60,11 +60,12 @@ from app.schemas import (
     UserOut,
     UploadResponse,
 )
+from app.services.fhir import lab_bundle
 from app.services.parsers import parse_document
 from app.services.terminology import normalize_diagnosis, normalize_drug, normalize_lab, public_terminology
 
 settings = get_settings()
-app = FastAPI(title="Hematology Patient Manager API", version="1.0.0")
+app = FastAPI(title="Hematology Patient Manager API", version="1.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -84,7 +85,7 @@ def on_startup() -> None:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "version": "1.0.0"}
+    return {"status": "ok", "version": "1.1.0"}
 
 
 @app.get("/api/terminology")
@@ -1072,6 +1073,25 @@ def update_patient_record(
     db.commit()
     db.refresh(record)
     return {"status": "updated", "record_type": record_type, "record_id": record_id, "record": _to_dict(record, ["id", *allowed])}
+
+
+@app.get("/api/patients/{patient_id}/export.fhir.json")
+def export_labs_fhir(patient_id: str, db: Session = Depends(get_db),
+                     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme)) -> Response:
+    current = _current_user(db, credentials)
+    if current is None:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    patient = _require_patient_owner(db, patient_id, current)
+    if not current.is_admin and patient.owner_user_id != current.id:
+        raise HTTPException(status_code=403, detail="Owner or admin required")
+    rows = db.query(Lab).filter(Lab.patient_id == patient_id).order_by(Lab.id).all()
+    return Response(
+        content=json.dumps(lab_bundle(rows), ensure_ascii=False, allow_nan=False),
+        media_type="application/fhir+json",
+        headers={"Content-Disposition": 'attachment; filename="labs.fhir.json"',
+                 "Cache-Control": "no-store"},
+    )
+
 
 
 @app.get("/api/patients/{patient_id}/export.json")

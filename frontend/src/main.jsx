@@ -1002,6 +1002,7 @@ function App() {
   }
 
   async function downloadPatientExport(format) {
+    if (format === "fhir.json" && !window.confirm(t("将导出该患者全部已确认检验，可能含敏感资料。继续？"))) return;
     if (!selectedPatientId) {
       setMessage(t("请先选择患者。"));
       return;
@@ -1018,7 +1019,7 @@ function App() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${selectedPatientId}-export.${format}`;
+      link.download = format === "fhir.json" ? "labs.fhir.json" : `${selectedPatientId}-export.${format}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -2267,6 +2268,10 @@ function SummaryStatsBlock({ counts, onExport, busy }) {
         <button className="ghost-button compact" onClick={() => onExport("json")} disabled={busy} title={t("导出完整 JSON")}>
           <Download size={16} />
           JSON
+        </button>
+        <button className="ghost-button compact" onClick={() => onExport("fhir.json")} disabled={busy} title={t("导出已确认检验（所有日期，仅限所有者或管理员）")}>
+          <Download size={16} />
+          FHIR R4
         </button>
         <button className="ghost-button compact" onClick={() => onExport("zip")} disabled={busy} title={t("导出 CSV 压缩包")}>
           <Download size={16} />

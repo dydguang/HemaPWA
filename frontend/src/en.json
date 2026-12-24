@@ -512,5 +512,7 @@
   "未来14天内到期": "Due within 14 days",
   "后续到期": "Due later",
   "{}℃ 发热": "{}°C fever",
-  "检验结果": "Lab results"
+  "检验结果": "Lab results",
+  "导出已确认检验（所有日期，仅限所有者或管理员）": "Export reviewed labs for all dates (owner or admin only)",
+  "将导出该患者全部已确认检验，可能含敏感资料。继续？": "Export all reviewed labs for this patient? The file may contain sensitive data."
 }
