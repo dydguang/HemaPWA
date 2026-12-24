@@ -284,6 +284,7 @@ textarea {
 }
 
 .user-badge {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   min-height: 34px;
@@ -2207,3 +2208,22 @@ pre {
     grid-template-columns: 1fr;
   }
 }
+
+input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; flex-shrink: 0; }
+@media (max-width: 420px) {
+  .topbar { gap: 5px; flex-wrap: wrap; }
+  .topbar h1 { font-size: 1.25rem; }
+  .top-actions { align-items: center; gap: 5px; }
+}
+
+.lab-review { list-style: none; margin: 8px 0; padding: 0; background: #f0fdfa; border-radius: 10px; }
+.lab-review li { display: flex; justify-content: space-between; gap: 10px; padding: 14px; color: #115e59; overflow-wrap: anywhere; }
+.lab-review li + li { border-top: 1px solid #ccfbf1; }
+.lab-review li > div:last-child { text-align: right; }
+.lab-review small { display: block; margin-top: 3px; color: #475569; }
+.payload details summary { cursor: pointer; font-size: .82rem; color: #475569; }
+@media (max-width: 480px) {
+  .three-actions button { padding: 6px 3px; gap: 3px; font-size: .84rem; }
+  .three-actions svg { width: 15px; }
+}
+ [id$="-module"] { scroll-margin-top: 64px; }

@@ -1,16 +1,40 @@
 # HemaPWA · 血液科患者管理
 
-A Chinese-language, mobile-first workspace for reviewing hematology records across admissions. FastAPI and React run locally with SQLite. PostgreSQL and OCR are optional.
+[![Verify](https://github.com/dydguang/HemaPWA/actions/workflows/verify.yml/badge.svg)](https://github.com/dydguang/HemaPWA/actions/workflows/verify.yml) · [MIT](LICENSE) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-## Review workflow
+**Review a lab result before it joins a patient's timeline.** HemaPWA is a mobile-first, Chinese-language workspace for organizing hematology records across admissions. Each structured draft has a source, an admission context and a review decision. Built with FastAPI, SQLAlchemy and React.
 
-1. Create a synthetic patient (e.g. DEMO-001) and an admission.
-2. Enter a fictional note or queue a synthetic report for OCR. Review the pending draft against the source.
-3. Correct terminology, dates, values and units before confirmation. Inspect the timeline and audit history.
+在手机上核对检验项目、日期、数值和单位，再决定修改、拒绝或确认。以下截图全部来自程序生成的虚构病例。[查看桌面版](docs/desktop.png)
 
-本项目供开发和模拟演示。请仅用自行编写的虚构病例。识别和术语归一化可能出错，需逐项核对。未经独立安全、隐私与临床评估，请勿用于真实诊疗或开放公网。
+<p align="center">
+  <img src="docs/mobile.png" width="37%" alt="Synthetic patient and admission selector">
+  <img src="docs/review.png" width="37%" alt="Review an unconfirmed synthetic HGB result">
+</p>
 
-## Local demo
+## Try it locally · 一键体验
+
+With Docker Compose v2 installed, run from a fresh clone:
+
+~~~sh
+git clone https://github.com/dydguang/HemaPWA.git
+cd HemaPWA
+docker compose up --build
+~~~
+
+Open [127.0.0.1:18763](http://127.0.0.1:18763). Use **doctor** and the temporary password printed after **Synthetic demo only | doctor |**. Keep terminal logs private. A restart generates a new password and resets the server data. Stop with Ctrl+C and run `docker compose down`. Use a private browser window and close it afterwards to discard browser state.
+
+| Step | 操作 | What to verify |
+| --- | --- | --- |
+| 1 | 登录后选择 DEMO-001，点「检验」 | Two confirmed HGB results, 106 and 110 g/L |
+| 2 | 点「待确认」，展开原始字段 | The third value, 112 g/L on Jan 9, is pending |
+| 3 | 核对后点「确认入库」，再点「检验」 | The third record now appears. Check 「审计」 for the decision |
+
+**仅限虚构资料。** 演示服务只绑定本机，使用临时 SQLite，无宿主数据卷。重启后重置。演示未配置外部模型或 OCR 工作进程，请直接使用预置草稿。实际部署前须单独评估隐私、访问控制、备份及临床适用性。患者代号不能保证匿名。
+
+The demo is a review sandbox. Do not enter real patient information or expose it to the internet. See [security and data handling](SECURITY.md).
+
+## Developer setup · 独立开发环境
+
 
 Use Python 3.11 and Node 24. In a fresh checkout run these commands from the repository root. The setup helper creates a local password and signing secret once. Keep the printed password private.
 

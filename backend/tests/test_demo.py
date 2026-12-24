@@ -22,6 +22,8 @@ class ReviewTest(unittest.TestCase):
              patch.object(settings, "auth_secret", secrets.token_hex(32)), TestClient(app) as client:
             self.assertEqual(client.get("/api/patients").status_code, 401)
             pid, draft = seed(client, password)
+            status = client.get("/api/ocr/status").json()
+            self.assertIn("image/png", status["allowed_content_types"])
             path = f"/api/patients/{pid}/summary"
             self.assertEqual(len(client.get(path).json()["labs"]), 2)
             confirm = f"/api/drafts/{draft}/confirm"

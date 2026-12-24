@@ -64,7 +64,7 @@ from app.services.parsers import parse_document
 from app.services.terminology import normalize_diagnosis, normalize_drug, normalize_lab, public_terminology
 
 settings = get_settings()
-app = FastAPI(title="Hematology Patient Manager API", version="0.1.0")
+app = FastAPI(title="Hematology Patient Manager API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -84,7 +84,7 @@ def on_startup() -> None:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "version": "postgres-queue-terminology-v1"}
+    return {"status": "ok", "version": "1.0.0"}
 
 
 @app.get("/api/terminology")
@@ -93,7 +93,7 @@ def get_terminology(auth: None = Depends(require_auth)) -> dict:
 
 
 @app.get("/api/ocr/status")
-def get_ocr_status(auth: None = Depends(require_auth)) -> dict[str, str | bool | int]:
+def get_ocr_status(auth: None = Depends(require_auth)) -> dict[str, str | bool | int | list[str]]:
     provider = settings.ocr_provider.lower()
     external = provider in {"qwen", "qwen_ocr", "dashscope", "ai"}
     return {

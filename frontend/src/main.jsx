@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import "./styles.css";
 
+const DEMO = import.meta.env.VITE_DEMO === "1";
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const API_BASE =
   (import.meta.env.PROD ? (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "") : import.meta.env.VITE_API_BASE_URL) ??
@@ -320,6 +321,9 @@ function App() {
     ].sort((a, b) => b.id - a.id);
     if (ocrRes.ok) setOcrStatus(await ocrRes.json());
     setPatients(patientData);
+    if (DEMO && !patientId && tokenOverride && !token && patientData.length === 1) {
+      setSelectedPatientId(patientData[0].patient_id);
+    }
     setDeletedPatients(deletedPatientData);
     setDrafts(draftData);
     await loadCurrentUser(tokenOverride);
@@ -1053,7 +1057,7 @@ function App() {
         <div>
           <p className="eyebrow">Hematology PWA</p>
           <h1>血液科患者管理</h1>
-          <p className="build-tag">postgres-queue-terminology-v1</p>
+          <p className="build-tag">{DEMO ? "模拟演示 · 禁用真实资料" : "HemaPWA 1.0.0"}</p>
         </div>
         <div className="top-actions">
           {currentUser && <span className="user-badge">{currentUser.display_name || currentUser.username}</span>}
@@ -1201,7 +1205,7 @@ function LoginScreen({ username, setUsername, password, setPassword, onSubmit, b
       <section className="panel auth-panel">
         <div className="section-title">
           <Lock size={20} />
-          <h1>医生登录</h1>
+          <h1>{DEMO ? "模拟演示 · 仅限虚构资料" : "医生登录"}</h1>
         </div>
         <form onSubmit={onSubmit} className="manual-form">
           <label>
@@ -1220,7 +1224,7 @@ function LoginScreen({ username, setUsername, password, setPassword, onSubmit, b
               onChange={(event) => setPassword(event.target.value)}
               type="password"
               autoComplete="current-password"
-              placeholder="输入服务器配置的 APP_PASSWORD"
+              placeholder={DEMO ? "输入演示终端显示的密码" : "输入服务器配置的 APP_PASSWORD"}
             />
           </label>
           <button className="primary" type="submit" disabled={busy}>
@@ -1315,7 +1319,7 @@ function PatientPanel({
       <label>
         <span>选择患者</span>
         <select value={selectedPatientId} onChange={(event) => setSelectedPatientId(event.target.value)}>
-          <option value="">新建脱敏患者</option>
+          <option value="">新建患者</option>
           {patients.map((patient) => (
             <option key={patient.patient_id} value={patient.patient_id}>
               {patient.display_label ? `${patient.display_label} · ` : ""}
@@ -2045,7 +2049,7 @@ function SummaryPanel({
   episodeFilter,
   busy,
 }) {
-  const [rangeStart, setRangeStart] = useState(() => daysAgoIsoDate(30));
+  const [rangeStart, setRangeStart] = useState(() => DEMO ? "2026-01-01" : daysAgoIsoDate(30));
   const [rangeEnd, setRangeEnd] = useState(() => todayIsoDate());
   const episodeScoped = useMemo(() => (summary ? filterSummaryByEpisode(summary, episodeFilter) : null), [summary, episodeFilter]);
   const ranged = useMemo(() => (episodeScoped ? filterSummaryByRange(episodeScoped, rangeStart, rangeEnd) : null), [episodeScoped, rangeStart, rangeEnd]);
@@ -3015,7 +3019,7 @@ function AIAssessmentPanel({ assessmentDate, setAssessmentDate, result, allowExt
       </div>
       <label className="check-row ai-external-consent">
         <input type="checkbox" checked={allowExternal} onChange={(event) => setAllowExternal(event.target.checked)} />
-        <span>允许本次将脱敏摘要发送到外部 AI；未勾选时仅运行本地规则</span>
+        <span>允许本次将可能含敏感信息的摘要发送到外部 AI；未勾选时仅运行本地规则</span>
       </label>
       <p className="safety-note">仅用于资料整理和风险核对，不构成诊断或医嘱；所有处理必须由医生确认。</p>
       {!result && <p className="muted">选择日期后生成当日风险提示、依据和需核对事项。</p>}
@@ -3398,7 +3402,25 @@ function PayloadPreview({ payload }) {
             <span>
               {label} · {items.length}
             </span>
-            <pre>{JSON.stringify(items.slice(0, 3), null, 2)}</pre>
+            {key === "labs" && Array.isArray(items) ? (
+              <>
+                <ul className="lab-review">
+                  {items.map((lab, index) => (
+                    <li key={index}>
+                      <div>
+                        <strong>{String(lab?.item_name || "未命名项目")}</strong>
+                        <small>{String(lab?.measured_at || "日期待核对")}</small>
+                      </div>
+                      <div>
+                        <strong>{String(lab?.value ?? "缺值")} {String(lab?.unit || "")}</strong>
+                        <small>{String(lab?.abnormal_flag || "")} {String(lab?.reference_range || "")}</small>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <details><summary>查看全部原始字段</summary><pre>{JSON.stringify(items, null, 2)}</pre></details>
+              </>
+            ) : <pre>{JSON.stringify(items.slice(0, 3), null, 2)}</pre>}
           </div>
         );
       })}
@@ -4305,4 +4327,3 @@ function sortByDate(items, key) {
 }
 
 createRoot(document.getElementById("root")).render(<App />);
-
