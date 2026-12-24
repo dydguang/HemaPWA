@@ -13,3 +13,4 @@
 !frontend/public/*
 !frontend/index.html
 !frontend/vite.config.js
+!frontend/src/en.json
