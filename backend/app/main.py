@@ -709,7 +709,7 @@ def list_drafts(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> list[DraftOut]:
     current = _current_user(db, credentials)
-    visible_patients = _visible_patient_query(db, current).with_entities(Patient.patient_id).subquery()
+    visible_patients = _visible_patient_query(db, current).with_entities(Patient.patient_id).statement
     drafts = (
         db.query(ExtractionDraft)
         .filter(ExtractionDraft.status == status, ExtractionDraft.patient_id.in_(visible_patients))

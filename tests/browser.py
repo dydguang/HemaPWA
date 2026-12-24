@@ -46,9 +46,10 @@ def exercise(page, password):
 
 
 if __name__ == "__main__":
+    from fhir.resources.bundle import Bundle
     logs = subprocess.check_output(["docker", "compose", "logs", "--no-color", "demo"], text=True)
     password = logs.split("Synthetic demo only | doctor | ")[-1].splitlines()[0].strip()
     with sync_playwright() as p:
-        browser = p.chromium.launch()
-        exercise(browser.new_page(locale="zh-CN"), password)
+        browser = p.chromium.launch(channel="chrome")
+        Bundle.parse_obj(exercise(browser.new_page(locale="zh-CN"), password))
         browser.close()
